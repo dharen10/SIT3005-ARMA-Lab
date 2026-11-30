@@ -1,0 +1,55 @@
+SIT3005 ARMA Laboratory: changes from 1.0 to 1.1
+
+PRESERVED NUMERICAL IMPLEMENTATION
+The following seven functions were compared against the original ZIP and
+are byte-identical: trim_order(), root_status(), model_spec(), unit_path(),
+safe_correlations(), sample_correlations(), theoretical_correlations().
+All original check_arma_lab() test statements are retained. Initial seed
+3005, seed increment, n range and step, coefficient ranges and steps,
+innovation variance range and step, lag range and defaults are unchanged.
+The fixed-scale y-axis computation is unchanged. Given the same applied
+inputs, seed, R/RNG environment and packages, the same numerical simulation
+and correlation outputs are expected. No R execution comparison was possible
+in the revision environment.
+
+NEW COMPUTATION
+process_variance(): a separate closed-form theoretical marginal variance
+calculation (does not feed the simulation or the ACF/PACF calculations).
+For unit driving variance the formulas are:
+  AR(1): 1/(1-phi1^2).
+  AR(2): (1-phi2)/[(1+phi2)(1-phi2-phi1)(1-phi2+phi1)].
+  MA(q): 1+sum(theta_j^2).
+  ARMA(1,1): 1+(phi1+theta1)^2/(1-phi1^2).
+Multiply by the selected driving variance. Reduced white noise uses just
+that variance. Nonstationary forward paths return NA, not a stationary
+variance. The optional reference limits use 1.96/sqrt(n); these are pointwise
+white-noise reference limits only.
+
+INTERFACE AND GRAPHICS
+- Exact coefficient entries with a single Apply exact values button;
+  validated against the original two-decimal slider grid.
+- Sample/theory/both modes, matching legends and matching numerical tables.
+  Nonstationary cases fall back to sample display with explanatory text.
+- ACF/PACF plot padding to +/-1.05; labelled ticks remain -1 to 1. Values
+  are not changed. Offset stems only when both series are visible.
+- Optional compact responsive plot arrangement; large stacked plots remain
+  the default. The sidebar remains sticky/scrollable on desktop only as
+  needed, to permit coefficient changes while viewing plots.
+- Native HTML subscripts, plotmath time-series axis label, compact model
+  status, no repeated 'No MA restriction' condition, no crowded slider grids.
+- Updated interpretation, collapsible examples, conventions and references.
+- Optional dotted white-noise reference limits, off by default.
+- Characteristic root moduli retained; an additional root diagram was not
+  added, to keep the interface simple.
+
+ADDED TESTS
+Exact AR(2) unit-root boundary and nearby stationary setting, explosive
+AR(2), MA(2) non-invertibility and MA(1) unit-circle case, ARMA cancellation
+and reduced-order cases, marginal variances, variance invariance across
+multiple cases, valid exact input, and correlation display policy.
+
+UNVERIFIED
+Browser-level behavior (including exact-entry synchronization, compact
+layout and graphical rendering) and expanded R self-checks require local
+execution. The original Version 1.0 tests previously passed on the user's
+machine, not on the revision environment. No online deployment is included.
